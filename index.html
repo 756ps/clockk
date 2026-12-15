@@ -1,0 +1,325 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Christmas Snowman Clock</title>
+
+<style>
+
+    body {
+        margin: 0;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        background-color: #ffffff;
+        font-family: Georgia;
+    }
+
+    h2 {
+        font-size: 35px;
+        margin-bottom: 20px;
+    }
+
+    h2 span {
+        animation: christmasColors 2s infinite alternate;
+    }
+
+    h2 span:nth-child(even) {
+        animation-delay: 1s;
+    }
+
+    @keyframes christmasColors {
+        from {
+            color: red;
+        }
+
+        to {
+            color: green;
+        }
+    }
+
+    /* snowman :D */
+    #snowman {
+        position: relative;
+        width: 200px;
+        height: 300px;
+        margin: 20px auto;
+    }
+
+    /* snowman's  skull */
+    #head {
+        width: 80px;
+        height: 80px;
+        background: white;
+        border: 2px solid black;
+        border-radius: 50%;
+        position: absolute;
+        top: 0;
+        left: 60px;
+    }
+
+
+    .eye {
+        width: 8px;
+        height: 8px;
+        background: black;
+        border-radius: 50%;
+        position: absolute;
+        top: 27px;
+    }
+
+    .eye:first-child {
+        left: 24px;
+    }
+
+    .eye:nth-child(2) {
+        right: 16px;
+    }
+
+    /* orange triangle nose */
+    #nose {
+        width: 0;
+        height: 0;
+        border-top: 7px solid transparent;
+        border-bottom: 7px solid transparent;
+        border-left: 25px solid orange;
+        position: absolute;
+        top: 43px;
+        left: 43px;
+    }
+
+    /*  smiley */
+    #smile {
+        position: absolute;
+        top: 65px;
+        left: 31px;
+        display: flex;
+        gap: 8px;
+    }
+
+    #smile span {
+        width: 6px;
+        height: 6px;
+        background: black;
+        border-radius: 50%;
+    }
+
+    /* mid snow */
+    #middle {
+        width: 110px;
+        height: 110px;
+        background: white;
+        border: 2px solid black;
+        border-radius: 50%;
+        position: absolute;
+        top: 75px;
+        left: 45px;
+    }
+
+    /* bottom snowl */
+    #bottom {
+        width: 140px;
+        height: 140px;
+        background: white;
+        border: 2px solid black;
+        border-radius: 50%;
+        position: absolute;
+        top: 165px;
+        left: 30px;
+    }
+
+    /* hands */
+    #leftHand, #rightHand {
+        width: 65px;
+        height: 5px;
+        background: brown;
+        position: absolute;
+        top: 120px;
+    }
+
+    /* left hand */
+    #leftHand {
+        left: -10px;
+    }
+
+    /* right hand */
+    #rightHand {
+        right: -10px;
+        transform-origin: left center;
+    }
+
+    /* clock */
+    #clockContent {
+        text-align: center;
+        color: black;
+    }
+
+    #clock {
+        font-size: clamp(25px, 6vw, 42px);
+    }
+
+    #date {
+        font-size: clamp(13px, 3vw, 18px);
+        margin-top: 10px;
+    }
+
+    #countdown {
+        font-size: clamp(14px, 3.5vw, 22px);
+        margin-top: 20px;
+        color: green;
+    }
+
+</style>
+
+</head>
+
+<body>
+
+<h2>
+    <span>C</span><span>h</span><span>r</span><span>i</span><span>s</span><span>t</span><span>m</span><span>a</span><span>s</span>
+    <span>C</span><span>l</span><span>o</span><span>c</span><span>k</span>
+</h2>
+
+<div id="snowman">
+
+    <div id="head">
+
+        <div class="eye"></div>
+        <div class="eye"></div>
+
+        <div id="nose"></div>
+
+        <div id="smile">
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+
+    </div>
+
+    <div id="middle"></div>
+
+    <div id="bottom"></div>
+
+    <div id="leftHand"></div>
+
+    <div id="rightHand"></div>
+
+</div>
+
+<div id="clockContent">
+
+    <div id="clock">time</div>
+
+    <div id="date">date</div>
+
+    <div id="countdown">Countdown</div>
+
+</div>
+
+
+<script>
+
+const clock = document.getElementById('clock');
+const date = document.getElementById('date');
+const countdown = document.getElementById('countdown');
+
+function tick() {
+
+    const now = new Date();
+
+    const estTime = new Date(
+        now.toLocaleString("en-US", {
+            timeZone: "America/New_York"
+        })
+    );
+
+    const hour = estTime.getHours();
+    const minute = estTime.getMinutes();
+    const second = estTime.getSeconds();
+
+    clock.textContent =
+        (hour % 12 || 12) + ':' +
+        String(minute).padStart(2, '0') + ':' +
+        String(second).padStart(2, '0') +
+        (hour >= 12 ? ' PM' : ' AM');
+
+    const weekday = estTime.toLocaleDateString('en-US', {
+        weekday: 'long'
+    });
+
+    const fullDate = estTime.toLocaleDateString('en-US', {
+        month: 'long',
+        day: 'numeric',
+        year: 'numeric'
+    });
+
+    date.textContent = weekday + ', ' + fullDate;
+
+    // christmas
+    let christmas = new Date(
+        estTime.getFullYear(), 11, 25, 0, 0, 0
+    );
+
+    // move to next christmas if christmas has passed
+    if (estTime.getMonth() === 11 && estTime.getDate() > 25) {
+        christmas = new Date(
+            estTime.getFullYear() + 1, 11, 25, 0, 0, 0
+        );
+    }
+
+    const difference = christmas - estTime;
+
+    const hours = Math.floor(
+        difference / (1000 * 60 * 60)
+    );
+
+    const minutes = Math.floor(
+        (difference % (1000 * 60 * 60)) / (1000 * 60)
+    );
+
+    const seconds = Math.floor(
+        (difference % (1000 * 60)) / 1000
+    );
+
+    countdown.textContent =
+        hours + 'h ' +
+        minutes + 'm ' +
+        seconds + 's';
+
+    // stop the countdown
+    if (
+        estTime.getMonth() === 11 &&
+        estTime.getDate() === 25
+    ) {
+        countdown.textContent = ' HO HO HO MERRYYYYY CHRISTMASSSSSS! ';
+    }
+
+}
+
+tick();
+
+setInterval(tick, 1000);
+
+
+// make snowman hand wave every 1 second
+const hand = document.getElementById('rightHand');
+
+setInterval(function() {
+
+    if (hand.style.transform === 'rotate(-30deg)') {
+        hand.style.transform = 'rotate(30deg)';
+    } else {
+        hand.style.transform = 'rotate(-30deg)';
+    }
+
+}, 1000);
+
+</script>
+
+</body>
+</html>
